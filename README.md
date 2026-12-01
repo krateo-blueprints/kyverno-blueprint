@@ -69,7 +69,6 @@ kyverno:
 
 ## Develop & release
 
-`lint.yaml` must pass on a commit before `release-tag.yaml` will publish it — the release
-refuses a commit no lint run ever succeeded on. Then tag **exactly `3.9.3`**: this chart carries a literal version rather than mirroring
-the upstream version rather than being stamped from the tag, so the tag and the chart version
-must agree. See [docs/release.md](docs/release.md).
+`lint.yaml` must pass on a commit before `release-oci.yaml` will publish it: the release
+refuses a commit no lint run ever succeeded on. Then tag a plain `X.Y.Z`; that tag is the
+published chart version, stamped into `Chart.yaml`'s `CHART_VERSION` placeholder. See [docs/release.md](docs/release.md).

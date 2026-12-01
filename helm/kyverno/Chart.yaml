@@ -1,21 +1,12 @@
 apiVersion: v2
 name: kyverno
 type: application
-# Literal. 3.9.2 MIRRORED the upstream chart version; 3.9.3 deliberately does NOT, and that is a
-# documented exception rather than drift.
-#
-# The mirror rule exists so an installer pin change cannot move a composition's served apiVersion
-# (composition.krateo.io/v<version>) and turn a pin into a GVK migration of live instances.
-# kyverno has NO CompositionDefinition on any cluster -- measured 2026-11-17 on both krateo-057
-# and krateo-demo -- so moving the served version from v3-9-2 to v3-9-3 migrates nothing.
-#
-# A patch bump rather than a re-cut, because 3.9.2 IS PUBLISHED to GHCR and to the Marketplace
-# index. A released tag is never re-cut: that breaks one-tag-one-content for anyone who already
-# pulled it, and keycloak-provider-kog already has.
-#
-# The mirror still holds for the cloudnative-pg and external-secrets blueprints, which DO have
-# live CompositionDefinitions with live instances on krateo-demo.
-version: "3.9.4"
+# The CHART_VERSION placeholder, stamped from the release tag by release-oci. The published version
+# is the tag, exactly: tag 3.9.6 publishes kyverno 3.9.6, to
+# oci://ghcr.io/krateo-blueprints/charts/kyverno. It is deliberately NOT mirrored from the upstream
+# chart (the dependency below is pinned separately): kyverno has no CompositionDefinition, so the
+# chart version moves no served apiVersion. A released tag is never re-cut; bump the tag instead.
+version: CHART_VERSION
 # appVersion is intentionally absent: upstream commits `appVersion: latest` and stamps the real
 # value at release time, so any number written here would be invented. It is set from the
 # published archive before this chart is first published.
