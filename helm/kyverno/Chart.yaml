@@ -1,0 +1,44 @@
+apiVersion: v2
+name: kyverno
+type: application
+# Literal. 3.9.2 MIRRORED the upstream chart version; 3.9.3 deliberately does NOT, and that is a
+# documented exception rather than drift.
+#
+# The mirror rule exists so an installer pin change cannot move a composition's served apiVersion
+# (composition.krateo.io/v<version>) and turn a pin into a GVK migration of live instances.
+# kyverno has NO CompositionDefinition on any cluster -- measured 2026-11-17 on both krateo-057
+# and krateo-demo -- so moving the served version from v3-9-2 to v3-9-3 migrates nothing.
+#
+# A patch bump rather than a re-cut, because 3.9.2 IS PUBLISHED to GHCR and to the Marketplace
+# index. A released tag is never re-cut: that breaks one-tag-one-content for anyone who already
+# pulled it, and keycloak-provider-kog already has.
+#
+# The mirror still holds for the cloudnative-pg and external-secrets blueprints, which DO have
+# live CompositionDefinitions with live instances on krateo-demo.
+version: "3.9.4"
+# appVersion is intentionally absent: upstream commits `appVersion: latest` and stamps the real
+# value at release time, so any number written here would be invented. It is set from the
+# published archive before this chart is first published.
+icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+home: https://github.com/krateo-blueprints/kyverno-blueprint
+# OPEN QUESTION for the first release, deliberately left visible rather than guessed. The
+# publishing standard says a chart lists the repository that builds it "next to any upstream
+# projects", and ingress-blueprint's wrappers do list both. But krateo-keycloak-realm's
+# Chart.yaml carries the opposite instruction, with a mechanism: "release tooling resolves the
+# chart version as a tag in each listed repository, so only this repository belongs here."
+# That bites precisely because this chart MIRRORS upstream's version: tag "3.9.2" will exist here
+# and does NOT exist in the upstream repository. Verify against publish-chart.yaml before the
+# first release; if the tooling resolves tags per source, drop the second entry.
+sources:
+  - https://github.com/krateo-blueprints/kyverno-blueprint
+  - https://github.com/kyverno/kyverno
+keywords:
+  - policy
+  - admission-control
+  - operator
+maintainers:
+  - name: krateo
+dependencies:
+  - name: kyverno
+    version: "3.9.2"
+    repository: oci://ghcr.io/kyverno/charts

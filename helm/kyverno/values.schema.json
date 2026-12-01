@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "kyverno",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "title": "Global values",
+      "description": "Helm global values (injected when this chart is used as a subchart)."
+    },
+    "kyverno": {
+      "type": "object",
+      "title": "Upstream chart values",
+      "description": "Passthrough to the upstream kyverno chart. Helm requires subchart values to live under a key named after the subchart, and it validates THIS schema against coalesced values that always carry the subchart full defaults, so this key must exist and must accept them. The consequence is that the generated CRD also accepts anything under spec.kyverno; that is a cost of helm coalescing, not a choice.",
+      "x-kubernetes-preserve-unknown-fields": true
+    }
+  },
+  "description": "Installs upstream kyverno (admission controller and CRDs), with helm.sh/resource-policy: keep on the CRDs so that disabling the feature cannot delete them or the ClusterPolicies they hold."
+}

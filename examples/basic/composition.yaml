@@ -1,0 +1,10 @@
+# The composition as the installer emits it: no values, so the upstream chart runs on its own
+# defaults. This is the only shape an installer-managed instance can have today, because
+# componentValues.kyverno is not declared in the installer's schema.
+---
+apiVersion: composition.krateo.io/v3-9-3
+kind: Kyverno
+metadata:
+  name: kyverno
+  namespace: krateo-system
+spec: {}

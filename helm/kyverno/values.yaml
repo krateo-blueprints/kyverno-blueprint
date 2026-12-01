@@ -1,0 +1,259 @@
+# Installs upstream kyverno and changes exactly one thing about it: every CRD it creates carries
+# `helm.sh/resource-policy: keep`, so that a `helm uninstall` -- which is what disabling the
+# feature does -- cannot delete them, nor the policy objects stored in them.
+#
+# WHY THE ANNOTATION IS IN VALUES AND NOT IN A TEMPLATE. kyverno's CRDs are rendered by SUBCHARTS,
+# not placed in a chart `crds/` directory. Helm never deletes a `crds/` directory's contents, but
+# it DOES delete templated objects, so these CRDs are deletable. A wrapper cannot annotate a
+# subchart's output from its own templates, but upstream exposes a knob on each subchart.
+#
+# THE 22 CRDs COME FROM TWO SUBCHARTS, AND EACH NEEDS ITS OWN KEY. This is the whole reason this
+# file has two blocks rather than one, and 3.9.2 shipped with only the first:
+#
+#   crds          11 CRDs  kyverno.io (incl. clusterpolicies), reports.kyverno.io, wgpolicyk8s.io
+#                          knob: `crds.annotations`
+#   kyverno-api   11 CRDs  policies.kyverno.io -- {deleting,generating,imagevalidating,mutating,
+#                          validating}policies, their 5 namespaced variants, and policyexceptions
+#                          knob: `kyverno-api.annotations`, a SEPARATE top-level key in that
+#                          subchart's own values (kyverno/api, charts/kyverno-api/values.yaml)
+#
+# `crds.annotations` does NOT reach kyverno-api. Measured on the published 3.9.2 by
+# keycloak-provider-kog: 11 of 22 CRDs carried the annotation and all 11 policies.kyverno.io ones
+# did not. That matters beyond ClusterPolicy: identity-lifecycle's own decision guard is a
+# NamespacedMutatingPolicy and a NamespacedValidatingPolicy on policies.kyverno.io/v1, so the
+# unprotected half was exactly the half holding IL's forged-stamp refusal.
+kyverno:
+  crds:
+    annotations:
+      helm.sh/resource-policy: keep
+  kyverno-api:
+    annotations:
+      helm.sh/resource-policy: keep
+
+  # ---------------------------------------------------------------------------------------------
+  # RBAC the krateo ClusterPolicies need. ADDED IN 3.9.4, and the reason it is HERE rather than in
+  # an operator's values is that EVERY krateo install running those policies needs exactly this
+  # set -- so every one of them was broken the same way, and each operator had to rediscover it.
+  #
+  # SOURCE OF TRUTH: krateo-platformops/saas `policies/kyverno/kyverno-values.yaml`, taken verbatim
+  # (4 + 9 + 5 = 18 rules). NOT derived from any cluster's live values, and that distinction is
+  # load-bearing: krateo-demo's hand-installed release carries only 15 of these, so a derivation
+  # from the live state would have shipped demo's gaps as the standard. Measured 2026-11-17 --
+  # demo is missing the six-name `bind` rule (it has one name), restactions write on the background
+  # controller, and two reads on the reports controller. Consequence: demo cannot bind
+  # tenant-admin, org-admin, operator, read-only or auditor today, and nobody noticed because an
+  # admin assignment has never been attempted there.
+  #
+  # THREE RULES LOOK UNNECESSARY AND ARE NOT. Do not trim them without re-reading this:
+  #   `secrets` get/list/watch   -- the TRIGGER. tenant-namespace-on-login fires on the
+  #                                 <user>-clientconfig Secret; with synchronize: true the
+  #                                 background controller re-reads it. Remove it and the policy
+  #                                 never fires at all.
+  #   composition.krateo.io/*    -- KUBERNETES ESCALATION PREVENTION, not resource access. The
+  #   templates.krateo.io/*         policy GENERATES a Role granting these verbs, and to create
+  #                                 such a Role the controller must itself hold them. Nothing
+  #                                 kyverno owns is in those groups, which is why they read as
+  #                                 dead weight. Trimming them breaks `create-tenant-role` with a
+  #                                 forbidden -- at a tenant's FIRST LOGIN, nowhere near the roll.
+  #   clusterroles `bind` by NAME -- saas's own comment: binding by name "means the controller
+  #                                 never holds the role's growing aggregated permissions itself".
+  #                                 Three of the six fire only on an admin assignment via
+  #                                 krateo-system/tenant-roles, so a live cluster shows no
+  #                                 bindings for them and a live-derived list calls them stale.
+  #
+  # The policies live in the `krateo-capability-roles` chart (saas), which the installer does not
+  # ship -- it is installed alongside. An install without it holds these grants unused, which is
+  # read-only on everything except the six named ClusterRoles and the two krateo API groups.
+  admissionController:
+    rbac:
+      clusterRole:
+        extraResources:
+          - apiGroups:
+              - ""
+            resources:
+              - "namespaces"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+          - apiGroups:
+              - "rbac.authorization.k8s.io"
+            resources:
+              - "rolebindings"
+              - "clusterroles"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+          - apiGroups:
+              - ""
+            resources:
+              - "resourcequotas"
+              - "limitranges"
+              - "secrets"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+          - apiGroups:
+              - "rbac.authorization.k8s.io"
+            resources:
+              - "roles"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+  backgroundController:
+    rbac:
+      clusterRole:
+        extraResources:
+          - apiGroups:
+              - ""
+            resources:
+              - "namespaces"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+          - apiGroups:
+              - "rbac.authorization.k8s.io"
+            resources:
+              - "rolebindings"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+              - "create"
+              - "update"
+              - "patch"
+              - "delete"
+          - apiGroups:
+              - "rbac.authorization.k8s.io"
+            resources:
+              - "clusterroles"
+            resourceNames:
+              - "krateo-role-tenant-reader"
+              - "krateo-role-tenant-admin"
+              - "krateo-role-org-admin"
+              - "krateo-role-operator"
+              - "krateo-role-read-only"
+              - "krateo-role-auditor"
+            verbs:
+              - "bind"
+          - apiGroups:
+              - ""
+            resources:
+              - "namespaces"
+              - "resourcequotas"
+              - "limitranges"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+              - "create"
+              - "update"
+              - "patch"
+              - "delete"
+          - apiGroups:
+              - ""
+            resources:
+              - "secrets"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+          - apiGroups:
+              - "rbac.authorization.k8s.io"
+            resources:
+              - "roles"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+              - "create"
+              - "update"
+              - "patch"
+              - "delete"
+          - apiGroups:
+              - "composition.krateo.io"
+            resources:
+              - "*"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+              - "create"
+              - "update"
+              - "patch"
+              - "delete"
+          - apiGroups:
+              - "templates.krateo.io"
+            resources:
+              - "*"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+          - apiGroups:
+              - "templates.krateo.io"
+            resources:
+              - "restactions"
+            verbs:
+              - "create"
+              - "update"
+              - "patch"
+              - "delete"
+    # The krateo standard, from the same file. Overridable per cluster through the
+    # installer as componentValues.kyverno.kyverno.backgroundController.resources -- note the
+    # DOUBLE `kyverno`: this chart's top level is closed to `global` and `kyverno`,
+    # and `.kyverno` is the passthrough to the upstream subchart.
+    resources:
+      limits:
+        memory: "2Gi"
+      requests:
+        memory: "256Mi"
+  reportsController:
+    rbac:
+      clusterRole:
+        extraResources:
+          - apiGroups:
+              - "rbac.authorization.k8s.io"
+            resources:
+              - "clusterroles"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+          - apiGroups:
+              - ""
+            resources:
+              - "podtemplates"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+          - apiGroups:
+              - "templates.krateo.io"
+            resources:
+              - "restactions"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+          - apiGroups:
+              - "composition.krateo.io"
+            resources:
+              - "selfservicekrateoes"
+              - "openstacks"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
+          - apiGroups:
+              - ""
+            resources:
+              - "secrets"
+            verbs:
+              - "get"
+              - "list"
+              - "watch"
