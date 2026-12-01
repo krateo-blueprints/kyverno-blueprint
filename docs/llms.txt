@@ -1,0 +1,26 @@
+# kyverno-blueprint
+
+Krateo blueprint wrapping the upstream kyverno Helm chart. Published to
+oci://ghcr.io/krateo-blueprints/charts/kyverno on the operators channel, and pinned as a
+component of the Krateo installer.
+
+## Shape
+- helm/kyverno/ holds the chart: Chart.yaml, values.yaml, values.schema.json. No templates.
+- The only dependency is upstream kyverno 3.9.2, from its own OCI registry.
+- values.schema.json has a CLOSED root declaring exactly two keys: global, and kyverno.
+- kyverno is an open object because helm validates this schema against coalesced values
+  that always include the subchart's defaults. A typed node would refuse the chart's own
+  defaults at install.
+
+## Versioning
+- The chart version is a LITERAL 3.9.3. It does NOT equal the upstream dependency (3.9.2): 3.9.2
+  mirrored it, and 3.9.3 is a patch carrying a fix this wrapper needed. kyverno has no
+  CompositionDefinition on any cluster, so moving the served apiVersion migrates nothing.
+- core-provider derives the served apiVersion from it: composition.krateo.io/v3-9-3, kind Kyverno.
+- Mirroring upstream keeps an installer pin change repo-only: no served-version move and no GVK
+  migration of live composition instances.
+- Release by tagging exactly 3.9.3, after lint has passed on the commit.
+
+## Configuration reachable from the installer
+- None today: componentValues.kyverno is not declared in the installer's schema, and that
+  object is closed, so no value can reach this chart from an Installer CR.
