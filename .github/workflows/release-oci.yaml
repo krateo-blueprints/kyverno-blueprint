@@ -19,10 +19,11 @@
 # CHANNEL: `operators`. The chart ships no CompositionDefinition, and the publisher refuses a
 # non-blueprint in `blueprints`.
 #
-# A MANUAL RUN IS A REHEARSAL BY DEFAULT. dry_run defaults to true and is passed as
-# `github.event_name == 'workflow_dispatch' && inputs.dry_run`, so a tag push always publishes and a
-# dispatch publishes only when someone sets dry_run=false on purpose. A dispatch's ref is a branch, which
-# release-preflight refuses as a version, so a dispatch needs chart_version.
+# A MANUAL RUN IS A REHEARSAL BY DEFAULT. release-oci takes dry_run as `auto | true | false` and refuses
+# an empty value. A tag push passes `auto`, which publishes; a dispatch passes its own dry_run choice,
+# which defaults to true, so a manual run publishes only when someone picks false on purpose. A dry run
+# builds and checks everything and pushes nothing. A dispatch's ref is a branch, which release-preflight
+# refuses as a version, so a dispatch needs chart_version.
 name: release-oci
 
 on:
@@ -34,9 +35,10 @@ on:
         description: "Chart version (plain X.Y.Z). Required on a dispatch: the ref is a branch, not a tag."
         required: true
       dry_run:
-        description: "Build and check everything, push nothing. Set false only to publish from a dispatch."
-        type: boolean
-        default: true
+        description: "true: build and check everything, push nothing. false: publish from this dispatch."
+        type: choice
+        options: ["true", "false"]
+        default: "true"
 
 permissions:
   contents: read
@@ -88,7 +90,7 @@ jobs:
 
   release-oci:
     needs: preflight
-    uses: krateo-platformops/.github/.github/workflows/release-oci.yaml@ce0789323d6a51a9928d574b420a0e57385c1498 # 2.3.2
+    uses: krateo-platformops/.github/.github/workflows/release-oci.yaml@5da099340d33853b376b04f97f31dc27730fac41 # 3.5.1
     permissions:
       contents: read
       packages: write
@@ -96,7 +98,7 @@ jobs:
       chart_version: ${{ github.event_name == 'workflow_dispatch' && inputs.chart_version || '' }}
       oci_repo: oci://ghcr.io/krateo-blueprints/charts
       index_channel: operators
-      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      dry_run: ${{ inputs.dry_run || 'auto' }}
     secrets:
       charts_publish_token: ${{ secrets.PACKAGES_TOKEN }}
 
