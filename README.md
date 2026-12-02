@@ -31,6 +31,8 @@ composition by core-provider, which generates a `Kyverno` CRD from this chart's
   repo: oci://ghcr.io/krateo-blueprints/charts
 ```
 
+**Listing compositions.** Use the fully-qualified resource: `kubectl get kyvernoes.composition.krateo.io -A`. The short form `kubectl get kyverno` is ambiguous: the upstream Kyverno CRDs (group `kyverno.io`) declare the category `kyverno`, which kubectl resolves before a resource name, so it lists those CRDs and not this blueprint's compositions.
+
 ## Configure
 
 Two keys, and both are open objects:
