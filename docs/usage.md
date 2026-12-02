@@ -43,3 +43,5 @@ Two changes, in this order:
 
 Doing them in the other order writes a value the CRD does not declare, which is pruned without
 error.
+
+**Listing compositions.** Use the fully-qualified resource: `kubectl get kyvernoes.composition.krateo.io -A`. The short form `kubectl get kyverno` is ambiguous: the upstream Kyverno CRDs (group `kyverno.io`) declare the category `kyverno`, which kubectl resolves before a resource name, so it lists those CRDs and not this blueprint's compositions.
