@@ -18,7 +18,7 @@ Wraps the upstream [`kyverno`](https://github.com/kyverno/kyverno) Helm chart as
 |---|---|
 | published | `oci://ghcr.io/krateo-blueprints/charts/kyverno` |
 | channel | operators |
-| chart version | `3.9.3`, a literal; the dependency is upstream `3.9.2` |
+| chart version | `3.9.3`, a literal; the dependency is upstream `3.10.0` |
 | generated kind | `Kyverno`, served at `composition.krateo.io/v3-9-3` |
 
 It exists to fix a defect: upstream ships no root `values.schema.json`, without which core-provider's crdgen cannot build a composition CRD and the CompositionDefinition never registers. It also adds `helm.sh/resource-policy: keep` to the CRDs so that disabling the feature cannot delete them or the ClusterPolicies they hold.
