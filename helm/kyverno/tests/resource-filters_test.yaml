@@ -1,0 +1,29 @@
+suite: resourceFilters
+templates:
+  - charts/kyverno/templates/config/configmap.yaml
+tests:
+  - it: drops the two APIService filters
+    documentSelector:
+      path: kind
+      value: ConfigMap
+    asserts:
+      - notMatchRegex:
+          path: data.resourceFilters
+          pattern: '\[APIService,\*,\*\]'
+      - notMatchRegex:
+          path: data.resourceFilters
+          pattern: '\[APIService/\?\*,\*,\*\]'
+  - it: keeps the other upstream default filters
+    documentSelector:
+      path: kind
+      value: ConfigMap
+    asserts:
+      - matchRegex:
+          path: data.resourceFilters
+          pattern: '\[Event,\*,\*\]'
+      - matchRegex:
+          path: data.resourceFilters
+          pattern: '\[Node,\*,\*\]'
+      - matchRegex:
+          path: data.resourceFilters
+          pattern: '\[TokenReview,\*,\*\]'
