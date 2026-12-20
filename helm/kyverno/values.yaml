@@ -31,6 +31,18 @@ kyverno:
       helm.sh/resource-policy: keep
 
   # ---------------------------------------------------------------------------------------------
+  # LET KYVERNO SEE APIService EVENTS. Upstream's default config.resourceFilters drops
+  # `[APIService,*,*]` and `[APIService/?*,*,*]`, so a policy triggered on APIService (for example
+  # one that generates per-API-group roles) never fires while those filters are present. Removing
+  # them only lets Kyverno see APIService admission events, which are rare: one per API group
+  # appearing or disappearing. Every other upstream default filter is kept. The entries must match
+  # upstream's strings exactly (kyverno chart 3.9.2); re-check them when the dependency is bumped.
+  config:
+    resourceFiltersExclude:
+      - '[APIService,*,*]'
+      - '[APIService/?*,*,*]'
+
+  # ---------------------------------------------------------------------------------------------
   # RBAC the krateo ClusterPolicies need. ADDED IN 3.9.4, and the reason it is HERE rather than in
   # an operator's values is that EVERY krateo install running those policies needs exactly this
   # set -- so every one of them was broken the same way, and each operator had to rediscover it.
