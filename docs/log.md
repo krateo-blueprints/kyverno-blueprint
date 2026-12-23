@@ -12,6 +12,16 @@ timestamp: 2026-11-17T00:00:00+00:00
 ---
 # Log
 
+## Unreleased
+
+Upstream dependency 3.9.2 -> 3.10.0 (Kyverno v1.19.2 -> v1.20.0). **Kyverno 1.20 no longer executes the legacy
+`kyverno.io` policy types** (ClusterPolicy, Policy, CleanupPolicy, ClusterCleanupPolicy, PolicyException): their
+CRDs stay served, but nothing evaluates them, and an install or upgrade is refused while any exist unless
+`kyverno.upgrade.acknowledgeLegacyPoliciesNotEnforced=true` is set. No served CRD version changes; the
+`policies.kyverno.io` types are unaffected. This wrapper sets no new value: the acknowledgement is the
+operator's decision, not a default. The `helm.sh/resource-policy: keep` blocks still reach all 22 CRDs
+(measured by rendering both versions).
+
 ## 3.9.3
 
 Released 2026-11-17, the same day as 3.9.2, because 3.9.2 delivered only half of what it claimed.

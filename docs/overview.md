@@ -27,7 +27,7 @@ composition instance (Kyverno)
 helm release kyverno        <- this wrapper chart
     |
     v
-upstream kyverno 3.9.2          <- the single dependency, unmodified
+upstream kyverno 3.10.0          <- the single dependency, unmodified
 ```
 
 ## The two constraints that shaped this chart
