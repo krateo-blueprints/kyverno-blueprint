@@ -23,6 +23,10 @@
 # NamespacedMutatingPolicy and a NamespacedValidatingPolicy on policies.kyverno.io/v1, so the
 # unprotected half was exactly the half holding IL's forged-stamp refusal.
 kyverno:
+  # Deleting Kyverno runs two upstream jobs: one stops its pods, the next removes its cluster-wide webhooks. The first looks
+  # for Deployments labelled app.kubernetes.io/part-of=kyverno in the namespace kyverno, and the label is this name. With a
+  # longer name it stops nothing, and the running pods create the webhooks again: they stay behind without a Kyverno to answer.
+  fullnameOverride: kyverno
   crds:
     annotations:
       helm.sh/resource-policy: keep
