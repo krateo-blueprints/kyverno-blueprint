@@ -1,0 +1,13 @@
+{{- /*
+Kubernetes never changes a Deployment's selector, and Kyverno's selector contains the name of its installation. Without this check an
+update of an installation with another name stops with Kubernetes' own message about an immutable selector. This template renders nothing.
+`helm template` sees no cluster: no check.
+*/ -}}
+{{- $found := lookup "apps/v1" "Deployment" .Release.Namespace "kyverno-admission-controller" }}
+{{- if $found }}
+{{- $labels := dig "spec" "selector" "matchLabels" (dict) $found }}
+{{- $name := dig "fullnameOverride" "" (.Values.kyverno | default dict) }}
+{{- if or (ne (index $labels "app.kubernetes.io/instance" | default "") .Release.Name) (and $name (ne (index $labels "app.kubernetes.io/part-of" | default "") $name)) }}
+{{- fail "Kyverno is already installed in this namespace under another name, and it cannot be updated in place. Nothing was changed, and the installed Kyverno goes on working. To move to this version, delete the old installation and install this one: your policies stay, but no policy applies in between. The README of this package says how." }}
+{{- end }}
+{{- end }}

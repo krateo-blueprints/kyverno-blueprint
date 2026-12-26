@@ -16,9 +16,14 @@ Delete everything that uses it first. Without Kyverno your policies no longer ap
   Kyverno's own clean-up. Remove them after the deletion:
 
   ```sh
-  kubectl delete validatingwebhookconfigurations -l webhook.kyverno.io/managed-by=kyverno
+  kubectl delete validatingwebhookconfigurations,mutatingwebhookconfigurations -l webhook.kyverno.io/managed-by=kyverno
   ```
 
+To remove the blueprint itself from your platform, read [Remove a blueprint](https://krateo-platformops.github.io/krateo-docs/next/self-service/blueprints/publish-a-blueprint#remove-a-blueprint) first.
+
 ## Update it
-From an older version of this blueprint, an update works only if the Helm release is called `kyverno`. With any other name it is refused, and the
-installed Kyverno goes on protecting the cluster. Delete it and install it again: your policies stay, but no policy applies in between.
+From an older version of this blueprint, an update works only if the Helm release is called `kyverno`. With any other name it is refused with a
+clear message, and the installed Kyverno goes on protecting the cluster. To move to the new version then:
+1. Delete the old installation.
+2. Run the command above: an older version leaves its webhooks behind.
+3. Install the new one. Your policies stay, but no policy applies in between.
