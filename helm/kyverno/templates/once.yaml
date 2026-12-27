@@ -1,0 +1,10 @@
+{{- /*
+One Kyverno per namespace. An installation of another release is refused; an update of the same release passes. Renders nothing.
+`helm template` sees no cluster: no check.
+*/ -}}
+{{- $found := lookup "apps/v1" "Deployment" .Release.Namespace "kyverno-admission-controller" }}
+{{- if $found }}
+{{- if ne (index (dig "spec" "selector" "matchLabels" (dict) $found) "app.kubernetes.io/instance" | default "") .Release.Name }}
+{{- fail "Kyverno already runs in this namespace and belongs to another installation. One is enough for the whole cluster: use that one and delete this installation." }}
+{{- end }}
+{{- end }}

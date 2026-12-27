@@ -1,0 +1,77 @@
+suite: a new installation is called kyverno
+templates:
+  - charts/kyverno/templates/admission-controller/deployment.yaml
+release: {name: abc, namespace: kyverno}
+tests:
+  - it: whatever the release is called
+    asserts:
+      - equal: {path: 'spec.selector.matchLabels["app.kubernetes.io/part-of"]', value: kyverno}
+      - equal: {path: 'spec.selector.matchLabels["app.kubernetes.io/instance"]', value: abc}
+---
+suite: an installation that exists keeps its name
+templates:
+  - charts/kyverno/templates/admission-controller/deployment.yaml
+release: {name: abc, namespace: kyverno}
+kubernetesProvider:
+  scheme:
+    "apps/v1/Deployment": {gvr: {group: apps, version: v1, resource: deployments}, namespaced: true}
+  objects:
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: kyverno-admission-controller, namespace: kyverno}
+      spec: {selector: {matchLabels: {app.kubernetes.io/instance: abc, app.kubernetes.io/part-of: abc-kyverno}}}
+tests:
+  - it: so the selector does not change
+    asserts:
+      - equal: {path: 'spec.selector.matchLabels["app.kubernetes.io/part-of"]', value: abc-kyverno}
+---
+suite: Kyverno of another release in this namespace
+templates:
+  - templates/once.yaml
+release: {name: abc, namespace: kyverno}
+kubernetesProvider:
+  scheme:
+    "apps/v1/Deployment": {gvr: {group: apps, version: v1, resource: deployments}, namespaced: true}
+  objects:
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: kyverno-admission-controller, namespace: kyverno}
+      spec: {selector: {matchLabels: {app.kubernetes.io/instance: other, app.kubernetes.io/part-of: other-kyverno}}}
+tests:
+  - it: is refused
+    asserts:
+      - failedTemplate: {errorPattern: belongs to another installation}
+---
+suite: only the reports controller of an existing installation is left
+templates:
+  - charts/kyverno/templates/admission-controller/deployment.yaml
+release: {name: abc, namespace: kyverno}
+kubernetesProvider:
+  scheme:
+    "apps/v1/Deployment": {gvr: {group: apps, version: v1, resource: deployments}, namespaced: true}
+  objects:
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: kyverno-reports-controller, namespace: kyverno}
+      spec: {selector: {matchLabels: {app.kubernetes.io/instance: abc, app.kubernetes.io/part-of: abc-kyverno}}}
+tests:
+  - it: so it keeps its name
+    asserts:
+      - equal: {path: 'spec.selector.matchLabels["app.kubernetes.io/part-of"]', value: abc-kyverno}
+
+---
+suite: only the Service of an existing installation is left
+templates:
+  - charts/kyverno/templates/admission-controller/deployment.yaml
+release: {name: abc, namespace: kyverno}
+kubernetesProvider:
+  scheme:
+    "v1/Service": {gvr: {version: v1, resource: services}, namespaced: true}
+  objects:
+    - apiVersion: v1
+      kind: Service
+      metadata: {name: abc-kyverno-svc, namespace: kyverno, labels: {app.kubernetes.io/instance: abc}}
+tests:
+  - it: so it keeps its name
+    asserts:
+      - equal: {path: 'spec.selector.matchLabels["app.kubernetes.io/part-of"]', value: abc-kyverno}
