@@ -7,6 +7,8 @@ Installs [Kyverno](https://kyverno.io/), which checks, changes and creates Kuber
 Nothing.
 
 ## Delete it
+**Don't delete the Deployment `kyverno-admission-controller` by hand:** until it's back, nothing protects the cluster.
+
 Delete everything that uses it first. Without Kyverno your policies no longer apply.
 
 **These stay in the cluster:**
@@ -22,7 +24,7 @@ Delete everything that uses it first. Without Kyverno your policies no longer ap
 To remove the blueprint itself from your platform, read [Remove a blueprint](https://krateo-platformops.github.io/krateo-docs/next/self-service/blueprints/publish-a-blueprint#remove-a-blueprint) first.
 
 ## Update it
-An update works from every older version of this blueprint, and Kyverno goes on protecting the cluster. An installation that began with version
+An update from 3.9.3 or newer works, and Kyverno goes on protecting the cluster. An installation that began with version
 3.9.6 or older keeps its internal names, so deleting it later still leaves its webhooks behind: run the command above after deleting it.
 
 **If your tool renders the chart without looking at the cluster** (`helm template`, Argo CD), it can't see which name is in use. Before updating an
