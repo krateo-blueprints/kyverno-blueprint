@@ -22,8 +22,12 @@ Delete everything that uses it first. Without Kyverno your policies no longer ap
 To remove the blueprint itself from your platform, read [Remove a blueprint](https://krateo-platformops.github.io/krateo-docs/next/self-service/blueprints/publish-a-blueprint#remove-a-blueprint) first.
 
 ## Update it
-From an older version of this blueprint, an update works only if the Helm release is called `kyverno`. With any other name it is refused with a
-clear message, and the installed Kyverno goes on protecting the cluster. To move to the new version then:
-1. Delete the old installation.
-2. Run the command above: an older version leaves its webhooks behind.
-3. Install the new one. Your policies stay, but no policy applies in between.
+An update works from every older version of this blueprint, and Kyverno goes on protecting the cluster. An installation that began with version
+3.9.6 or older keeps its internal names, so deleting it later still leaves its webhooks behind: run the command above after deleting it.
+
+**If your tool renders the chart without looking at the cluster** (`helm template`, Argo CD), it can't see which name is in use. Before updating an
+installation that began with 3.9.6 or older, set `kyverno.fullnameOverride` to its name, or the update is refused by Kubernetes. This shows it:
+
+```sh
+kubectl -n kyverno get deployment kyverno-admission-controller -o jsonpath='{.metadata.labels.app\.kubernetes\.io/part-of}'
+```
