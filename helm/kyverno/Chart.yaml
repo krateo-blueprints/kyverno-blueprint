@@ -10,7 +10,7 @@ version: CHART_VERSION
 # appVersion is intentionally absent: upstream commits `appVersion: latest` and stamps the real
 # value at release time, so any number written here would be invented. It is set from the
 # published archive before this chart is first published.
-icon: https://raw.githubusercontent.com/krateo-platformops/.github/main/brand/logo.svg
+icon: https://raw.githubusercontent.com/krateo-platformops/.github/f3ec1b9a1b91c76c58a4957a17c19a72c1e852f1/brand/logo.svg
 home: https://github.com/krateo-blueprints/kyverno-blueprint
 # OPEN QUESTION for the first release, deliberately left visible rather than guessed. The
 # publishing standard says a chart lists the repository that builds it "next to any upstream
