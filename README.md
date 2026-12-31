@@ -47,14 +47,12 @@ for why `kyverno` must be open rather than typed.
 
 ## What this chart changes about upstream
 
-Exactly one thing, through values, with no patched upstream code and no duplicated template:
+No upstream code is patched. The main changes, all explained in [values.yaml](helm/kyverno/values.yaml):
 
-```yaml
-kyverno:
-  crds:
-    annotations:
-      helm.sh/resource-policy: keep
-```
+- the CRDs stay when the chart is removed (`helm.sh/resource-policy: keep`)
+- Kyverno's controllers have a read role of their own instead of the standard role `view`. To add kinds, see
+  [What Kyverno may read](helm/kyverno/README.md#what-kyverno-may-read)
+- the rights that Krateo's own policies need
 
 ## Examples
 

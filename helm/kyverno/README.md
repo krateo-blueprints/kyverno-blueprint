@@ -6,6 +6,38 @@ Installs [Kyverno](https://kyverno.io/), which checks, changes and creates Kuber
 ## What must exist first
 Nothing.
 
+## What Kyverno may read
+Kyverno's controllers have a read role of their own. It covers what the usual policies need, among them these workloads for background results:
+Pods, Services, Deployments, StatefulSets, DaemonSets and Jobs.
+
+A policy about another kind needs a role for it, in the chart that brings the policy. Kyverno picks it up by its label, without a restart:
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: my-policies:kyverno-reports
+  labels:
+    rbac.kyverno.io/aggregate-to-reports-controller: "true"
+rules:
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses]
+    verbs: [get, list, watch]
+```
+
+| Your policy | Label |
+|---|---|
+| gives background results (validating, image), or generates objects: the kind that triggers it | `rbac.kyverno.io/aggregate-to-reports-controller` |
+| generates objects or changes existing ones: the trigger, and every kind it reads or writes, with the verbs it needs | `rbac.kyverno.io/aggregate-to-background-controller` |
+| looks up other objects while a request waits | `rbac.kyverno.io/aggregate-to-admission-controller` |
+| deletes objects | `rbac.kyverno.io/aggregate-to-cleanup-controller` |
+
+If a kind is missing, the policy usually isn't Ready and its condition `RBACPermissionsGranted` names the kind. That check looks only at the reports
+controller, so also test what a policy generates. A policy about Pods that doesn't say otherwise also covers ReplicaSets and CronJobs: add those two, or
+limit the policy with `spec.autogen.podControllers.controllers`.
+
+Don't add kinds through `extraResources`: your list would replace the one of this chart.
+
 ## Delete it
 **Don't delete the Deployment `kyverno-admission-controller` by hand:** until it's back, nothing protects the cluster.
 

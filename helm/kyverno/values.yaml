@@ -1,4 +1,4 @@
-# Installs upstream kyverno and changes exactly one thing about it: every CRD it creates carries
+# Installs upstream kyverno with a few changes, each explained below. The first: every CRD it creates carries
 # `helm.sh/resource-policy: keep`, so that a `helm uninstall` -- which is what disabling the
 # feature does -- cannot delete them, nor the policy objects stored in them.
 #
@@ -57,10 +57,9 @@ kyverno:
   # admin assignment has never been attempted there.
   #
   # THREE RULES LOOK UNNECESSARY AND ARE NOT. Do not trim them without re-reading this:
-  #   `secrets` get/list/watch   -- the TRIGGER. tenant-namespace-on-login fires on the
-  #                                 <user>-clientconfig Secret; with synchronize: true the
-  #                                 background controller re-reads it. Remove it and the policy
-  #                                 never fires at all.
+  #   `secrets` get/list/watch   -- the TRIGGER of the onboarding policies, on the background and
+  #                                 the reports controller. The admission controller gets a trigger
+  #                                 with the request and doesn't read it.
   #   composition.krateo.io/*    -- KUBERNETES ESCALATION PREVENTION, not resource access. The
   #   templates.krateo.io/*         policy GENERATES a Role granting these verbs, and to create
   #                                 such a Role the controller must itself hold them. Nothing
@@ -76,8 +75,14 @@ kyverno:
   # The policies live in the `krateo-capability-roles` chart (saas), which the installer does not
   # ship -- it is installed alongside. An install without it holds these grants unused, which is
   # read-only on everything except the six named ClusterRoles and the two krateo API groups.
+  #
+  # A READ ROLE OF ITS OWN. createViewRoleBinding: false on the three controllers: what Kyverno reads is listed here, in
+  # templates/read-role.yaml and in the charts that bring policies, and doesn't depend on what a cluster adds to the
+  # standard role `view`. Don't use viewRoleName for this: Kubernetes never changes the role of an existing binding, so
+  # the update would fail. How to add kinds: README.md, "What Kyverno may read".
   admissionController:
     rbac:
+      createViewRoleBinding: false
       clusterRole:
         extraResources:
           - apiGroups:
@@ -102,7 +107,6 @@ kyverno:
             resources:
               - "resourcequotas"
               - "limitranges"
-              - "secrets"
             verbs:
               - "get"
               - "list"
@@ -117,6 +121,7 @@ kyverno:
               - "watch"
   backgroundController:
     rbac:
+      createViewRoleBinding: false
       clusterRole:
         extraResources:
           - apiGroups:
@@ -226,6 +231,7 @@ kyverno:
         memory: "256Mi"
   reportsController:
     rbac:
+      createViewRoleBinding: false
       clusterRole:
         extraResources:
           - apiGroups:

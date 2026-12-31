@@ -12,6 +12,12 @@ timestamp: 2026-11-17T00:00:00+00:00
 ---
 # Log
 
+## Next version
+
+- Kyverno's controllers use a read role of their own instead of the standard role `view`. It lists Pods, Services, Deployments, StatefulSets,
+  DaemonSets and Jobs. A chart that brings a policy about another kind also brings a ClusterRole for it: see "What Kyverno may read" in the chart's README.
+- The admission controller's additional rules list only what it reads.
+
 ## 3.9.3
 
 Released 2026-11-17, the same day as 3.9.2, because 3.9.2 delivered only half of what it claimed.

@@ -1,0 +1,39 @@
+suite: the read role for workloads
+templates:
+  - templates/read-role.yaml
+tests:
+  - it: is part of the reports controller's role and lists exactly these kinds, read-only
+    asserts:
+      - equal: {path: 'metadata.labels["rbac.kyverno.io/aggregate-to-reports-controller"]', value: "true"}
+      - equal:
+          path: rules
+          value:
+            - {apiGroups: [""], resources: [pods, services], verbs: [get, list, watch]}
+            - {apiGroups: [apps], resources: [deployments, statefulsets, daemonsets], verbs: [get, list, watch]}
+            - {apiGroups: [batch], resources: [jobs], verbs: [get, list, watch]}
+---
+suite: no controller is bound to the role view
+templates:
+  - charts/kyverno/templates/admission-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/background-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/reports-controller/clusterrolebinding.yaml
+tests:
+  - it: each has one binding, to its own role
+    asserts:
+      - hasDocuments: {count: 1}
+      - matchRegex: {path: roleRef.name, pattern: '^kyverno:(admission|background|reports)-controller$'}
+---
+suite: the admission controller's additional rules
+templates:
+  - charts/kyverno/templates/admission-controller/clusterrole.yaml
+tests:
+  - it: list exactly these kinds
+    documentSelector: {path: metadata.name, value: kyverno:admission-controller:additional}
+    asserts:
+      - equal:
+          path: rules
+          value:
+            - {apiGroups: [""], resources: [namespaces], verbs: [get, list, watch]}
+            - {apiGroups: [rbac.authorization.k8s.io], resources: [rolebindings, clusterroles], verbs: [get, list, watch]}
+            - {apiGroups: [""], resources: [resourcequotas, limitranges], verbs: [get, list, watch]}
+            - {apiGroups: [rbac.authorization.k8s.io], resources: [roles], verbs: [get, list, watch]}
