@@ -1,5 +1,7 @@
 {{- /*
-What the reports controller reads for background results on workloads. It takes part in Kyverno's own role through the label. A kind that only
+The workload kinds Kyverno reads. Reports controller: for background results, including the kinds Kyverno adds to a policy about Pods, and the
+status of Services for policies that match it. Background controller: Jobs, to notice that one it generated is gone. Read-only. The roles take part in
+Kyverno's own roles through their labels. A kind that only
 one chart's policy needs comes with that chart, in a ClusterRole with the same label (README.md, "What Kyverno may read").
 */ -}}
 apiVersion: rbac.authorization.k8s.io/v1
@@ -10,11 +12,22 @@ metadata:
     rbac.kyverno.io/aggregate-to-reports-controller: "true"
 rules:
   - apiGroups: [""]
-    resources: [pods, services]
+    resources: [pods, services, services/status]
     verbs: [get, list, watch]
   - apiGroups: [apps]
-    resources: [deployments, statefulsets, daemonsets]
+    resources: [deployments, statefulsets, daemonsets, replicasets]
     verbs: [get, list, watch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kyverno-blueprint:background-controller:workloads
+  labels:
+    rbac.kyverno.io/aggregate-to-background-controller: "true"
+rules:
   - apiGroups: [batch]
     resources: [jobs]
     verbs: [get, list, watch]

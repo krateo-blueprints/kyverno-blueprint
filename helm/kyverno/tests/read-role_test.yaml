@@ -2,15 +2,24 @@ suite: the read role for workloads
 templates:
   - templates/read-role.yaml
 tests:
-  - it: is part of the reports controller's role and lists exactly these kinds, read-only
+  - it: has one part for reports and one for background, nothing else
+    asserts:
+      - hasDocuments: {count: 2}
+  - it: for the background controller it lists exactly Jobs, read-only
+    documentIndex: 1
+    asserts:
+      - equal: {path: 'metadata.labels["rbac.kyverno.io/aggregate-to-background-controller"]', value: "true"}
+      - equal: {path: rules, value: [{apiGroups: [batch], resources: [jobs], verbs: [get, list, watch]}]}
+  - it: for the reports controller it lists exactly these kinds, read-only
+    documentIndex: 0
     asserts:
       - equal: {path: 'metadata.labels["rbac.kyverno.io/aggregate-to-reports-controller"]', value: "true"}
       - equal:
           path: rules
           value:
-            - {apiGroups: [""], resources: [pods, services], verbs: [get, list, watch]}
-            - {apiGroups: [apps], resources: [deployments, statefulsets, daemonsets], verbs: [get, list, watch]}
-            - {apiGroups: [batch], resources: [jobs], verbs: [get, list, watch]}
+            - {apiGroups: [""], resources: [pods, services, services/status], verbs: [get, list, watch]}
+            - {apiGroups: [apps], resources: [deployments, statefulsets, daemonsets, replicasets], verbs: [get, list, watch]}
+            - {apiGroups: [batch], resources: [jobs, cronjobs], verbs: [get, list, watch]}
 ---
 suite: no controller is bound to the role view
 templates:

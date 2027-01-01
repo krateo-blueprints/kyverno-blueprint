@@ -8,7 +8,7 @@ Nothing.
 
 ## What Kyverno may read
 Kyverno's controllers have a read role of their own. It covers what the usual policies need, among them these workloads for background results:
-Pods, Services, Deployments, StatefulSets, DaemonSets and Jobs.
+Pods, Services, Deployments, StatefulSets, DaemonSets, ReplicaSets, Jobs and CronJobs.
 
 A policy about another kind needs a role for it, in the chart that brings the policy. Kyverno picks it up by its label, without a restart:
 
@@ -33,8 +33,7 @@ rules:
 | deletes objects | `rbac.kyverno.io/aggregate-to-cleanup-controller` |
 
 If a kind is missing, the policy usually isn't Ready and its condition `RBACPermissionsGranted` names the kind. That check looks only at the reports
-controller, so also test what a policy generates. A policy about Pods that doesn't say otherwise also covers ReplicaSets and CronJobs: add those two, or
-limit the policy with `spec.autogen.podControllers.controllers`.
+controller, so also test what a policy generates.
 
 Don't add kinds through `extraResources`: your list would replace the one of this chart.
 
