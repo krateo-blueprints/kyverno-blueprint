@@ -76,7 +76,10 @@ kyverno:
   # A READ ROLE OF ITS OWN. createViewRoleBinding: false on the three controllers: what Kyverno reads is listed here, in
   # templates/read-role.yaml and in the charts that bring policies, and doesn't depend on what a cluster adds to the
   # standard role `view`. Don't use viewRoleName for this: Kubernetes never changes the role of an existing binding, so
-  # the update would fail. How to add kinds: README.md, "What Kyverno may read".
+  # the update would fail; templates/view-role-name.yaml refuses it. How to add kinds: README.md, "What Kyverno may read".
+
+  # krateo.io/rights on the pods: the controller restarts when its roles or bindings change, and only then (templates/_rights.tpl).
+  # The admission controller waits 10 seconds before it stops, so no request goes to a pod that is already gone.
 
   # Policies that a Secret triggers (the onboarding policies start from the one a sign-in writes): the background and the
   # reports controller read that kind, templates/secret-triggers.yaml. The admission controller gets the trigger with the
@@ -85,6 +88,13 @@ kyverno:
     enabled: true
 
   admissionController:
+    podAnnotations:
+      krateo.io/rights: '{{ include "kyverno-blueprint.rights" (list . "admission") }}'
+    container:
+      lifecycle:
+        preStop:
+          sleep:
+            seconds: 10
     rbac:
       createViewRoleBinding: false
       clusterRole:
@@ -123,7 +133,13 @@ kyverno:
               - "get"
               - "list"
               - "watch"
+  cleanupController:
+    podAnnotations:
+      krateo.io/rights: '{{ include "kyverno-blueprint.rights" (list . "cleanup") }}'
+
   backgroundController:
+    podAnnotations:
+      krateo.io/rights: '{{ include "kyverno-blueprint.rights" (list . "background") }}'
     rbac:
       createViewRoleBinding: false
       clusterRole:
@@ -226,6 +242,8 @@ kyverno:
       requests:
         memory: "256Mi"
   reportsController:
+    podAnnotations:
+      krateo.io/rights: '{{ include "kyverno-blueprint.rights" (list . "reports") }}'
     rbac:
       createViewRoleBinding: false
       clusterRole:

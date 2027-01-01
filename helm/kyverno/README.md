@@ -10,7 +10,7 @@ Nothing.
 Kyverno's controllers have a read role of their own. It covers what the usual policies need, among them these workloads for background results:
 Pods, Services, Deployments, StatefulSets, DaemonSets, ReplicaSets, Jobs and CronJobs.
 
-A policy about another kind needs a role for it, in the chart that brings the policy. Kyverno picks it up by its label, without a restart:
+A policy about another kind needs a role for it, in the chart that brings the policy. Kyverno picks it up by its label. Apply the role before the policy:
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -34,6 +34,11 @@ rules:
 
 If a kind is missing, the policy usually isn't Ready and its condition `RBACPermissionsGranted` names the kind. That check looks only at the reports
 controller, so also test what a policy generates.
+
+Kyverno checks this when the policy changes and when the admission controller starts, not when a role changes. If the policy was there before the role,
+change the policy (an annotation is enough) or restart Kyverno's controllers.
+
+When a role or binding of this chart changes, the pods it concerns restart by themselves. Roles that other charts bring don't do that.
 
 Don't add kinds through `extraResources`: your list would replace the one of this chart.
 

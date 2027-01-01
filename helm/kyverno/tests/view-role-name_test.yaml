@@ -1,0 +1,19 @@
+suite: another role name for the view binding is refused
+templates:
+  - templates/view-role-name.yaml
+tests:
+  - it: by default nothing is refused and nothing is rendered
+    asserts:
+      - hasDocuments: {count: 0}
+  - it: admission controller
+    set: {kyverno.admissionController.rbac.viewRoleName: other}
+    asserts:
+      - failedTemplate: {errorPattern: kyverno.admissionController.rbac.viewRoleName is "other"}
+  - it: background controller
+    set: {kyverno.backgroundController.rbac.viewRoleName: other}
+    asserts:
+      - failedTemplate: {errorPattern: kyverno.backgroundController.rbac.viewRoleName is "other"}
+  - it: reports controller
+    set: {kyverno.reportsController.rbac.viewRoleName: other}
+    asserts:
+      - failedTemplate: {errorPattern: kyverno.reportsController.rbac.viewRoleName is "other"}

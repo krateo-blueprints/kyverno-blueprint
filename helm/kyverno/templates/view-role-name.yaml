@@ -1,0 +1,10 @@
+{{- /*
+Kubernetes never changes the role of an existing binding. A new viewRoleName on a running Kyverno therefore ends in Helm's "cannot change roleRef",
+after other objects have been changed. Refused here, before anything is changed. Renders nothing.
+*/ -}}
+{{- range $c := list "admissionController" "backgroundController" "reportsController" }}
+{{- $name := (index $.Values.kyverno $c).rbac.viewRoleName }}
+{{- if and $name (ne $name "view") }}
+{{- fail (printf "kyverno.%s.rbac.viewRoleName is %q. This chart can't use it: Kubernetes never changes the role of an existing binding, so the update would fail. Remove the key, and give the controller what it has to read through a ClusterRole with Kyverno's label (README.md, \"What Kyverno may read\")." $c $name) }}
+{{- end }}
+{{- end }}
