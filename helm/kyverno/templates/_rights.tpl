@@ -1,7 +1,7 @@
 {{- /*
 What Kyverno's controllers may do, as one value per controller. It is an annotation of their pods (values.yaml, podAnnotations), so they restart by
-themselves when their rights change, and only then: Kyverno checks a policy's rights when the policy changes or its admission controller starts, and a
-watch that is open outlives a right that was taken away. Only names, rules and bindings count, not labels or versions.
+themselves when their rights change, and only then: Kyverno checks a policy's rights when the policy changes or its admission
+controller starts. Only names, rules and bindings count, not labels or versions.
 */ -}}
 
 {{- /* the workloads Kyverno reads: read-role.yaml */ -}}

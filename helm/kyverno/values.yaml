@@ -74,8 +74,7 @@ kyverno:
   # read-only on everything except the six named ClusterRoles and the two krateo API groups.
   #
   # A READ ROLE OF ITS OWN. createViewRoleBinding: false on the three controllers: what Kyverno reads is listed here, in
-  # templates/read-role.yaml and in the charts that bring policies, and doesn't depend on what a cluster adds to the
-  # standard role `view`. Don't use viewRoleName for this: Kubernetes never changes the role of an existing binding, so
+  # templates/read-role.yaml and in the charts that bring policies. Don't use viewRoleName for this: Kubernetes never changes the role of an existing binding, so
   # the update would fail; templates/view-role-name.yaml refuses it. How to add kinds: README.md, "What Kyverno may read".
 
   # krateo.io/rights on the pods: the controller restarts when its roles or bindings change, and only then (templates/_rights.tpl).
