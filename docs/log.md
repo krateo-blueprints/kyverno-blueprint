@@ -17,6 +17,7 @@ timestamp: 2026-11-17T00:00:00+00:00
 - Kyverno's controllers use a read role of their own instead of the standard role `view`. It lists Pods, Services, Deployments, StatefulSets,
   DaemonSets and Jobs. A chart that brings a policy about another kind also brings a ClusterRole for it: see "What Kyverno may read" in the chart's README.
 - The admission controller's additional rules list only what it reads.
+- New value `kyverno.secretTriggers.enabled`, `true` by default: whether policies can have a Secret as their trigger.
 
 ## 3.9.3
 

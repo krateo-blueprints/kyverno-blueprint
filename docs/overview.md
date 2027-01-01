@@ -46,5 +46,5 @@ take a patch bump when it needed a fix. See [api.md](api.md).
 
 ## What this chart does not do
 
-It doesn't patch upstream's code. It adds one object of its own: a ClusterRole with the workload kinds that Kyverno's reports controller reads
-(`helm/kyverno/templates/read-role.yaml`). Everything else is values; `helm/kyverno/values.yaml` explains each one.
+It doesn't patch upstream's code. Its own objects are ClusterRoles: one with the workload kinds that Kyverno's reports controller reads
+(`helm/kyverno/templates/read-role.yaml`), and two for policies that a Secret triggers (`helm/kyverno/templates/secret-triggers.yaml`, on by default). Everything else is values; `helm/kyverno/values.yaml` explains each one.

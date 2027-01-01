@@ -38,6 +38,8 @@ limit the policy with `spec.autogen.podControllers.controllers`.
 
 Don't add kinds through `extraResources`: your list would replace the one of this chart.
 
+`kyverno.secretTriggers.enabled` (default `true`) is for policies that a Secret triggers. Set it to `false` if none of your policies does.
+
 ## Delete it
 **Don't delete the Deployment `kyverno-admission-controller` by hand:** until it's back, nothing protects the cluster.
 

@@ -48,7 +48,7 @@ kyverno:
   # set -- so every one of them was broken the same way, and each operator had to rediscover it.
   #
   # SOURCE OF TRUTH: krateo-platformops/saas `policies/kyverno/kyverno-values.yaml`, taken verbatim
-  # (4 + 9 + 5 = 18 rules). NOT derived from any cluster's live values, and that distinction is
+  # (4 + 9 + 5 = 18 rules; the ones for Secrets are in secretTriggers below). NOT derived from any cluster's live values, and that distinction is
   # load-bearing: krateo-demo's hand-installed release carries only 15 of these, so a derivation
   # from the live state would have shipped demo's gaps as the standard. Measured 2026-11-17 --
   # demo is missing the six-name `bind` rule (it has one name), restactions write on the background
@@ -56,10 +56,7 @@ kyverno:
   # tenant-admin, org-admin, operator, read-only or auditor today, and nobody noticed because an
   # admin assignment has never been attempted there.
   #
-  # THREE RULES LOOK UNNECESSARY AND ARE NOT. Do not trim them without re-reading this:
-  #   `secrets` get/list/watch   -- the TRIGGER of the onboarding policies, on the background and
-  #                                 the reports controller. The admission controller gets a trigger
-  #                                 with the request and doesn't read it.
+  # TWO RULES LOOK UNNECESSARY AND ARE NOT. Do not trim them without re-reading this:
   #   composition.krateo.io/*    -- KUBERNETES ESCALATION PREVENTION, not resource access. The
   #   templates.krateo.io/*         policy GENERATES a Role granting these verbs, and to create
   #                                 such a Role the controller must itself hold them. Nothing
@@ -80,6 +77,13 @@ kyverno:
   # templates/read-role.yaml and in the charts that bring policies, and doesn't depend on what a cluster adds to the
   # standard role `view`. Don't use viewRoleName for this: Kubernetes never changes the role of an existing binding, so
   # the update would fail. How to add kinds: README.md, "What Kyverno may read".
+
+  # Policies that a Secret triggers (the onboarding policies start from the one a sign-in writes): the background and the
+  # reports controller read that kind, templates/secret-triggers.yaml. The admission controller gets the trigger with the
+  # request. false: no policy here has a Secret as its trigger. It is under `kyverno` because the installer passes that key on.
+  secretTriggers:
+    enabled: true
+
   admissionController:
     rbac:
       createViewRoleBinding: false
@@ -172,14 +176,6 @@ kyverno:
               - "patch"
               - "delete"
           - apiGroups:
-              - ""
-            resources:
-              - "secrets"
-            verbs:
-              - "get"
-              - "list"
-              - "watch"
-          - apiGroups:
               - "rbac.authorization.k8s.io"
             resources:
               - "roles"
@@ -263,14 +259,6 @@ kyverno:
             resources:
               - "selfservicekrateoes"
               - "openstacks"
-            verbs:
-              - "get"
-              - "list"
-              - "watch"
-          - apiGroups:
-              - ""
-            resources:
-              - "secrets"
             verbs:
               - "get"
               - "list"

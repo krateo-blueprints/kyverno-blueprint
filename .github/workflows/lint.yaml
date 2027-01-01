@@ -88,4 +88,4 @@ jobs:
           sed -i "s/CHART_VERSION/0.0.0-ci/g" helm/kyverno/Chart.yaml
           helm dependency update helm/kyverno
           out=$(helm unittest helm/kyverno | tee /dev/stderr)
-          grep -qE 'Test Suites: +9 passed, 9 total' <<< "$out" || { echo "::error::expected 9 passing suites"; exit 1; }
+          grep -qE 'Test Suites: +11 passed, 11 total' <<< "$out" || { echo "::error::expected 11 passing suites"; exit 1; }
