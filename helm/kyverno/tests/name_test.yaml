@@ -1,9 +1,18 @@
 suite: a new installation is called kyverno
 templates:
   - charts/kyverno/templates/admission-controller/deployment.yaml
+  - charts/kyverno/templates/admission-controller/clusterrole.yaml
+  - charts/kyverno/templates/admission-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/admission-controller/role.yaml
+  - charts/kyverno/templates/admission-controller/rolebinding.yaml
+  - charts/kyverno/templates/reports-controller/clusterrole.yaml
+  - charts/kyverno/templates/reports-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/reports-controller/role.yaml
+  - charts/kyverno/templates/reports-controller/rolebinding.yaml
 release: {name: abc, namespace: kyverno}
 tests:
   - it: whatever the release is called
+    template: charts/kyverno/templates/admission-controller/deployment.yaml
     asserts:
       - equal: {path: 'spec.selector.matchLabels["app.kubernetes.io/part-of"]', value: kyverno}
       - equal: {path: 'spec.selector.matchLabels["app.kubernetes.io/instance"]', value: abc}
@@ -11,6 +20,14 @@ tests:
 suite: an installation that exists keeps its name
 templates:
   - charts/kyverno/templates/admission-controller/deployment.yaml
+  - charts/kyverno/templates/admission-controller/clusterrole.yaml
+  - charts/kyverno/templates/admission-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/admission-controller/role.yaml
+  - charts/kyverno/templates/admission-controller/rolebinding.yaml
+  - charts/kyverno/templates/reports-controller/clusterrole.yaml
+  - charts/kyverno/templates/reports-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/reports-controller/role.yaml
+  - charts/kyverno/templates/reports-controller/rolebinding.yaml
 release: {name: abc, namespace: kyverno}
 kubernetesProvider:
   scheme:
@@ -22,6 +39,7 @@ kubernetesProvider:
       spec: {selector: {matchLabels: {app.kubernetes.io/instance: abc, app.kubernetes.io/part-of: abc-kyverno}}}
 tests:
   - it: so the selector does not change
+    template: charts/kyverno/templates/admission-controller/deployment.yaml
     asserts:
       - equal: {path: 'spec.selector.matchLabels["app.kubernetes.io/part-of"]', value: abc-kyverno}
 ---
@@ -45,6 +63,14 @@ tests:
 suite: only the reports controller of an existing installation is left
 templates:
   - charts/kyverno/templates/admission-controller/deployment.yaml
+  - charts/kyverno/templates/admission-controller/clusterrole.yaml
+  - charts/kyverno/templates/admission-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/admission-controller/role.yaml
+  - charts/kyverno/templates/admission-controller/rolebinding.yaml
+  - charts/kyverno/templates/reports-controller/clusterrole.yaml
+  - charts/kyverno/templates/reports-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/reports-controller/role.yaml
+  - charts/kyverno/templates/reports-controller/rolebinding.yaml
 release: {name: abc, namespace: kyverno}
 kubernetesProvider:
   scheme:
@@ -56,6 +82,7 @@ kubernetesProvider:
       spec: {selector: {matchLabels: {app.kubernetes.io/instance: abc, app.kubernetes.io/part-of: abc-kyverno}}}
 tests:
   - it: so it keeps its name
+    template: charts/kyverno/templates/admission-controller/deployment.yaml
     asserts:
       - equal: {path: 'spec.selector.matchLabels["app.kubernetes.io/part-of"]', value: abc-kyverno}
 
@@ -63,6 +90,14 @@ tests:
 suite: only the Service of an existing installation is left
 templates:
   - charts/kyverno/templates/admission-controller/deployment.yaml
+  - charts/kyverno/templates/admission-controller/clusterrole.yaml
+  - charts/kyverno/templates/admission-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/admission-controller/role.yaml
+  - charts/kyverno/templates/admission-controller/rolebinding.yaml
+  - charts/kyverno/templates/reports-controller/clusterrole.yaml
+  - charts/kyverno/templates/reports-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/reports-controller/role.yaml
+  - charts/kyverno/templates/reports-controller/rolebinding.yaml
 release: {name: abc, namespace: kyverno}
 kubernetesProvider:
   scheme:
@@ -73,5 +108,6 @@ kubernetesProvider:
       metadata: {name: abc-kyverno-svc, namespace: kyverno, labels: {app.kubernetes.io/instance: abc}}
 tests:
   - it: so it keeps its name
+    template: charts/kyverno/templates/admission-controller/deployment.yaml
     asserts:
       - equal: {path: 'spec.selector.matchLabels["app.kubernetes.io/part-of"]', value: abc-kyverno}

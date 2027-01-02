@@ -12,6 +12,15 @@ timestamp: 2026-11-17T00:00:00+00:00
 ---
 # Log
 
+## Next version
+
+- Kyverno's controllers use a read role of their own instead of the standard role `view`. It lists Pods, Services, Deployments, StatefulSets,
+  DaemonSets, ReplicaSets, Jobs and CronJobs. A chart that brings a policy about another kind also brings a ClusterRole for it: see "What Kyverno may read" in the chart's README.
+- Kyverno's pods restart by themselves when their rights change, and only then: each controller's pods carry a value computed from its roles and bindings.
+  A stopping admission pod waits 10 seconds, so no request goes to a pod that is already gone.
+- A `viewRoleName` other than `view` is refused: Kubernetes never changes the role of an existing binding.
+- New value `kyverno.secretTriggers.enabled`, `true` by default: whether policies can have a Secret as their trigger.
+
 ## 3.9.3
 
 Released 2026-11-17, the same day as 3.9.2, because 3.9.2 delivered only half of what it claimed.

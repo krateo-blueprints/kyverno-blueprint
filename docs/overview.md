@@ -46,4 +46,5 @@ take a patch bump when it needed a fix. See [api.md](api.md).
 
 ## What this chart does not do
 
-It has no `templates/` directory. It adds no object of its own and renames nothing. Its only change to upstream is one values key, `crds.annotations`, which adds `helm.sh/resource-policy: keep` to the CRDs.
+It doesn't patch upstream's code. Its own objects are ClusterRoles: two with the workload kinds that Kyverno's reports and background controllers read
+(`helm/kyverno/templates/read-role.yaml`), and two for policies that a Secret triggers (`helm/kyverno/templates/secret-triggers.yaml`, on by default). Everything else is values; `helm/kyverno/values.yaml` explains each one.

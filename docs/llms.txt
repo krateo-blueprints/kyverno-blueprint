@@ -5,7 +5,8 @@ oci://ghcr.io/krateo-blueprints/charts/kyverno on the operators channel, and pin
 component of the Krateo installer.
 
 ## Shape
-- helm/kyverno/ holds the chart: Chart.yaml, values.yaml, values.schema.json. No templates.
+- helm/kyverno/ holds the chart: Chart.yaml, values.yaml, values.schema.json, and a few templates (name,
+  one installation per namespace, roles for what the policies read).
 - The only dependency is upstream kyverno 3.9.2, from its own OCI registry.
 - values.schema.json has a CLOSED root declaring exactly two keys: global, and kyverno.
 - kyverno is an open object because helm validates this schema against coalesced values

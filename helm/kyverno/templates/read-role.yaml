@@ -1,0 +1,7 @@
+{{- /*
+The workload kinds Kyverno reads. Reports controller: for background results, including the kinds Kyverno adds to a policy about Pods, and the
+status of Services for policies that match it. Background controller: Jobs, to notice that one it generated is gone. Read-only. The roles take part in
+Kyverno's own roles through their labels. A kind that only
+one chart's policy needs comes with that chart, in a ClusterRole with the same label (README.md, "What Kyverno may read").
+*/ -}}
+{{ include "kyverno-blueprint.workloads" . }}

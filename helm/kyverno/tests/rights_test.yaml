@@ -1,0 +1,43 @@
+suite: the pods carry a value that changes with their rights
+templates:
+  - charts/kyverno/templates/admission-controller/deployment.yaml
+  - charts/kyverno/templates/admission-controller/clusterrole.yaml
+  - charts/kyverno/templates/admission-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/admission-controller/role.yaml
+  - charts/kyverno/templates/admission-controller/rolebinding.yaml
+  - charts/kyverno/templates/background-controller/deployment.yaml
+  - charts/kyverno/templates/background-controller/clusterrole.yaml
+  - charts/kyverno/templates/background-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/background-controller/role.yaml
+  - charts/kyverno/templates/background-controller/rolebinding.yaml
+  - charts/kyverno/templates/reports-controller/deployment.yaml
+  - charts/kyverno/templates/reports-controller/clusterrole.yaml
+  - charts/kyverno/templates/reports-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/reports-controller/role.yaml
+  - charts/kyverno/templates/reports-controller/rolebinding.yaml
+  - charts/kyverno/templates/cleanup-controller/deployment.yaml
+  - charts/kyverno/templates/cleanup-controller/clusterrole.yaml
+  - charts/kyverno/templates/cleanup-controller/clusterrolebinding.yaml
+  - charts/kyverno/templates/cleanup-controller/role.yaml
+  - charts/kyverno/templates/cleanup-controller/rolebinding.yaml
+tests:
+  - it: admission controller
+    template: charts/kyverno/templates/admission-controller/deployment.yaml
+    asserts:
+      - matchRegex: {path: 'spec.template.metadata.annotations["krateo.io/rights"]', pattern: '^[0-9a-f]{64}$'}
+  - it: background controller
+    template: charts/kyverno/templates/background-controller/deployment.yaml
+    asserts:
+      - matchRegex: {path: 'spec.template.metadata.annotations["krateo.io/rights"]', pattern: '^[0-9a-f]{64}$'}
+  - it: reports controller
+    template: charts/kyverno/templates/reports-controller/deployment.yaml
+    asserts:
+      - matchRegex: {path: 'spec.template.metadata.annotations["krateo.io/rights"]', pattern: '^[0-9a-f]{64}$'}
+  - it: cleanup controller
+    template: charts/kyverno/templates/cleanup-controller/deployment.yaml
+    asserts:
+      - matchRegex: {path: 'spec.template.metadata.annotations["krateo.io/rights"]', pattern: '^[0-9a-f]{64}$'}
+  - it: a stopping admission pod still answers for a moment
+    template: charts/kyverno/templates/admission-controller/deployment.yaml
+    asserts:
+      - equal: {path: 'spec.template.spec.containers[0].lifecycle.preStop.sleep.seconds', value: 10}
