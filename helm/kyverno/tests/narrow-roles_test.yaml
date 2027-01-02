@@ -1,0 +1,38 @@
+suite: no role of Kyverno's controllers covers a whole API
+templates:
+  - charts/kyverno/templates/admission-controller/clusterrole.yaml
+  - charts/kyverno/templates/background-controller/clusterrole.yaml
+  - charts/kyverno/templates/reports-controller/clusterrole.yaml
+  - charts/kyverno/templates/cleanup-controller/clusterrole.yaml
+tests:
+  - it: admission controller, core
+    template: charts/kyverno/templates/admission-controller/clusterrole.yaml
+    documentSelector: {path: metadata.name, value: 'kyverno:admission-controller:core'}
+    asserts: &narrow
+      - notEqual: {path: 'rules[*].apiGroups[*]', value: "*"}
+      - notEqual: {path: 'rules[?(@.apiGroups[0]=="")].resources[*]', value: "*"}
+      - notMatchRegex: {path: 'rules[*].resources[*]', pattern: '^(\*/.*|nodes(/.*)?)$'}
+  - it: admission controller, additional
+    template: charts/kyverno/templates/admission-controller/clusterrole.yaml
+    documentSelector: {path: metadata.name, value: 'kyverno:admission-controller:additional'}
+    asserts: *narrow
+  - it: background controller, core
+    template: charts/kyverno/templates/background-controller/clusterrole.yaml
+    documentSelector: {path: metadata.name, value: 'kyverno:background-controller:core'}
+    asserts: *narrow
+  - it: background controller, additional
+    template: charts/kyverno/templates/background-controller/clusterrole.yaml
+    documentSelector: {path: metadata.name, value: 'kyverno:background-controller:additional'}
+    asserts: *narrow
+  - it: reports controller, core
+    template: charts/kyverno/templates/reports-controller/clusterrole.yaml
+    documentSelector: {path: metadata.name, value: 'kyverno:reports-controller:core'}
+    asserts: *narrow
+  - it: reports controller, additional
+    template: charts/kyverno/templates/reports-controller/clusterrole.yaml
+    documentSelector: {path: metadata.name, value: 'kyverno:reports-controller:additional'}
+    asserts: *narrow
+  - it: cleanup controller, core
+    template: charts/kyverno/templates/cleanup-controller/clusterrole.yaml
+    documentSelector: {path: metadata.name, value: 'kyverno:cleanup-controller:core'}
+    asserts: *narrow
